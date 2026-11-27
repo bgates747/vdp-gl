@@ -377,13 +377,15 @@ void VGABaseController::setResolution(VGATimings const& timings, int viewPortWid
 {
   // just in case setResolution() was called before
   end();
+  m_viewPortWidth = m_viewPortHeight = 0;
 
   m_timings = timings;
 
   // inform base class about screen size
   setScreenSize(m_timings.HVisibleArea, m_timings.VVisibleArea);
 
-  setDoubleBuffered(doubleBuffered);
+  if (!setDoubleBuffered(doubleBuffered))
+    return;
 
   m_HVSync = packHVSync(false, false);
 

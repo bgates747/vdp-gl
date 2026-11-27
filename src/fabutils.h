@@ -748,6 +748,7 @@ class LightMemoryPool {
 public:
   LightMemoryPool(int poolSize);
   ~LightMemoryPool();
+  bool ready() const { return m_mem != nullptr; }
   void * alloc(int size);
   void free(void * mem) { if (mem) markFree((uint8_t*)mem - m_mem - 2); }
 

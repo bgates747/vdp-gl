@@ -900,6 +900,7 @@ public:
 
   BitmappedDisplayController();
   virtual ~BitmappedDisplayController();
+  bool drawingResourcesReady() const { return m_primDynMemPool.ready() && m_mouseCursor; }
 
   DisplayControllerType controllerType() { return DisplayControllerType::Bitmapped; }
 
@@ -1185,7 +1186,7 @@ protected:
 
   void drawBitmapWithTransform(BitmapTransformedDrawingInfo const & drawingInfo, Rect & updateRect);
 
-  void setDoubleBuffered(bool value);
+  bool setDoubleBuffered(bool value);
 
   bool getPrimitive(Primitive * primitive, int timeOutMS = 0);
 

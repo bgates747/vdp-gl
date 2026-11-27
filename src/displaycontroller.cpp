@@ -25,6 +25,7 @@
 
 
 
+#include <new>
 #include "displaycontroller.h"
 
 #include <string.h>
@@ -480,25 +481,30 @@ BitmappedDisplayController::BitmappedDisplayController()
   m_backgroundPrimitiveTimeoutEnabled   = true;
   m_spritesHidden                       = true;
   // Create a mouse cursor sprite - must be in internal memory for hardware cursor support
-  m_mouseCursor = new Sprite();
-  m_mouseCursor->visible                 = false;
-  m_mouseCursor->hardware                = true;
+  m_mouseCursor = m_primDynMemPool.ready() ? new (std::nothrow) Sprite() : nullptr;
+  if (m_mouseCursor) {
+    m_mouseCursor->visible = false;
+    m_mouseCursor->hardware = true;
+  }
 }
 
 
 BitmappedDisplayController::~BitmappedDisplayController()
 {
-  vQueueDelete(m_execQueue);
+  if (m_execQueue)
+    vQueueDelete(m_execQueue);
+  delete m_mouseCursor;
 }
 
 
-void BitmappedDisplayController::setDoubleBuffered(bool value)
+bool BitmappedDisplayController::setDoubleBuffered(bool value)
 {
   m_doubleBuffered = value;
   if (m_execQueue)
     vQueueDelete(m_execQueue);
   // on double buffering a queue of single element is enough and necessary (see addPrimitive() for details)
   m_execQueue = xQueueCreate(value ? 1 : BitmappedDisplayController::queueSize, sizeof(Primitive));
+  return m_execQueue != nullptr;
 }
 
 

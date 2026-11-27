@@ -1436,7 +1436,10 @@ LightMemoryPool::LightMemoryPool(int poolSize)
 {
   m_poolSize = poolSize + 2;
   m_mem = (uint8_t*) heap_caps_malloc(m_poolSize, MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);
-  mark(0, m_poolSize - 2, false);
+  if (m_mem)
+    mark(0, m_poolSize - 2, false);
+  else
+    m_poolSize = 0;
 }
 
 
